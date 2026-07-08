@@ -97,10 +97,12 @@ class ExhibitionTierSerializer(serializers.ModelSerializer):
     """
     tier = serializers.CharField(source='name')
     options = ExhibitionOptionSerializer(many=True, read_only=True)
+    total_availability = serializers.IntegerField(source='total_avalibility', read_only=True)
+    total_sold = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = ExhibitionTier
-        fields = ['tier', 'options']
+        fields = ['tier', 'options', 'total_availability', 'total_sold']
 
 
 class ExhibitorSerializer(serializers.ModelSerializer):

@@ -13,11 +13,48 @@ def sponsorship_icon_upload_path(instance, filename):
     return os.path.join('sponsorship', filename)
 
 
+class SponsorshipCategory(models.Model):
+    """
+    Represents a category for grouping sponsorship packages (e.g., Headline, Partner).
+    """
+    name = models.CharField(
+        max_length=50,
+        unique=True,
+        help_text="Name of the sponsorship category (e.g., 'Headline', 'Partner')",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    added_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='added_sponsorship_categories',
+        help_text="The user who created this category.",
+    )
+
+    class Meta:
+        verbose_name = "Sponsorship Category"
+        verbose_name_plural = "Sponsorship Categories"
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
 class Sponsorship(models.Model):
     """
     Represents a sponsorship package for the iGaming AFRIKA Summit 2026.
     """
     # Core Sponsorship Details
+    category = models.ForeignKey(
+        SponsorshipCategory,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='packages',
+        help_text="The category this sponsorship package belongs to.",
+    )
     title = models.CharField(blank=True, null=True, max_length=255, help_text="Title of the sponsorship package (e.g., 'Headline Sponsor')")
     price = models.CharField(max_length=50, help_text="Price of the sponsorship package (e.g., '$55,000')")
     status = models.CharField(

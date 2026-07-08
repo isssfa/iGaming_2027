@@ -1,5 +1,6 @@
 from django.contrib import admin
 from .models import ExhibitionTier, ExhibitionOption, ExhibitionImage, Exhibitor
+from .forms import ExhibitorAdminForm
 from import_export.admin import ImportExportModelAdmin
 
 # Inline for ExhibitionImage (to be nested under ExhibitionOption)
@@ -49,15 +50,15 @@ class ExhibitionOptionAdmin(ImportExportModelAdmin):
 # Admin class for ExhibitionTier
 @admin.register(ExhibitionTier)
 class ExhibitionTierAdmin(ImportExportModelAdmin):
-    list_display = ('name', 'added_by', 'created_at', 'updated_at')
+    list_display = ('name', 'total_avalibility', 'total_sold', 'added_by', 'created_at', 'updated_at')
     search_fields = ('name',)
-    readonly_fields = ('added_by', 'created_at', 'updated_at')
+    readonly_fields = ('added_by', 'created_at', 'updated_at', 'total_sold')
     # No inlines here for ExhibitionOption if you want ExhibitionOption
     # to be a top-level admin item.
 
     fieldsets = (
         (None, {
-            'fields': ('name',)
+            'fields': ('name', 'total_avalibility', 'total_sold')
         }),
         ('Audit Information', {
             'fields': ('added_by', 'created_at', 'updated_at'),
@@ -73,7 +74,8 @@ class ExhibitionTierAdmin(ImportExportModelAdmin):
 
 @admin.register(Exhibitor)
 class ExhibitorAdmin(ImportExportModelAdmin):
-    list_display = ('name', 'stand_information', 'is_active', 'added_by', 'created_at')
+    form = ExhibitorAdminForm
+    list_display = ('name', 'exhibition_tier', 'stand_information', 'is_active', 'added_by', 'created_at')
     list_filter = ('is_active', 'created_at')
     search_fields = ('name', 'stand_information')
     readonly_fields = ('created_at', 'updated_at', 'added_by')

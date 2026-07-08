@@ -20,6 +20,8 @@ class ExhibitionTier(models.Model):
     Represents the different tiers of exhibition packages (e.g., Platinum, Gold).
     """
     name = models.CharField(max_length=50, unique=True, help_text="Name of the exhibition tier (e.g., 'Platinum', 'Gold')")
+    total_avalibility = models.IntegerField(default=0, help_text="Total number of exhibition slots available for this tier.")
+    total_sold = models.IntegerField(default=0, help_text="Total number of exhibition slots sold for this tier.")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     added_by = models.ForeignKey(
@@ -130,6 +132,14 @@ class ExhibitionImage(models.Model):
 
 
 class Exhibitor(models.Model):
+    exhibition_tier = models.ForeignKey(
+        ExhibitionTier,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='exhibitors',
+        help_text="The exhibition tier this exhibitor is assigned to.",
+    )
     name = models.CharField(max_length=255, unique=True)
     description = models.TextField(blank=True, null=True)
     image = models.ImageField(upload_to=exhibitor_image_upload_path, null=True, blank=True)

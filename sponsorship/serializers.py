@@ -21,12 +21,13 @@ class SponsorshipSerializer(serializers.ModelSerializer):
     # New fields for total availability, total sold, and sponsor logos
     total_availability = serializers.IntegerField(source='total_avalibility', read_only=True)
     total_sold = serializers.IntegerField(read_only=True)
+    category = serializers.CharField(source='category.name', read_only=True, allow_null=True)
     liked_sponsor_logos = serializers.SerializerMethodField()
 
     class Meta:
         model = Sponsorship
         fields = [
-            'id', 'title', 'price', 'status', 'icon', 'iconBg', 'description',
+            'id', 'category', 'title', 'price', 'status', 'icon', 'iconBg', 'description',
             'benefits', 'platinumBenefits', 'diamondBenefits', 'goldBenefits', 'silverBenefits',
             'bronzeBenefits', 'notes', 'tickets', 'images', 'total_availability', 'total_sold',
             'liked_sponsor_logos'
