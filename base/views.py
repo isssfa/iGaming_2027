@@ -52,7 +52,7 @@ class EventRegistrationView(APIView):
                 email_queue = email_service.send_email_task(
                     email_type='registration',
                     subject=f"📬 New Event Registration Received - {registration.first_name}",
-                    recipients=[settings.NOTIFICATION_EMAIL],
+                    recipients=["events@igasummit.com"],
                     context=context,
                     template_path='email/registration_notification.html',
                     source_app='base_EventRegistrationView',
