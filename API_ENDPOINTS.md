@@ -311,6 +311,51 @@ curl -s http://localhost:8000/api/tickets/
 
 ---
 
+## 7. Charity soccer tournament registration
+
+One endpoint for both tabs of the form ("I want to play" and "My company wants to partner"). `kind` decides which fields are required. Needs a CSRF token (header `X-CSRF-Token`), rate limit 5/minute.
+
+**`POST /api/tournament/register/`**
+
+Player (`kind: "player"`):
+
+| Field | Required | Notes |
+|-------|----------|-------|
+| `fullName` | yes | max 150 |
+| `email` | yes | |
+| `phone` | yes | digits, spaces, `+ - ( )` |
+| `organisation` | no | |
+| `playerType` | yes | `Former national-team or professional player`, `Coach or referee`, `Summit delegate`, `Sponsor or partner representative` |
+| `position` | no | `Any` (default), `Goalkeeper`, `Defender`, `Midfielder`, `Forward` |
+| `message` | no | max 5000 |
+| `consent` | yes | must be `true` |
+
+Partner (`kind: "partner"`):
+
+| Field | Required | Notes |
+|-------|----------|-------|
+| `companyName` | yes | max 255 |
+| `contactPerson` | yes | max 150 |
+| `email` | yes | |
+| `phone` | yes | |
+| `partnershipInterest` | yes | `Headline sponsor`, `Charity partner`, `Strategic partner`, `Individual or corporate donor`, `Not sure yet` |
+| `message` | no | |
+| `consent` | yes | must be `true` |
+
+Responses: `201 {"message": "...", "id": 12}`, `400` with field errors (same keys as above), `403` for a missing or used CSRF token.
+
+Staff get a notification email at `TOURNAMENT_NOTIFICATION_EMAIL` (defaults to `NOTIFICATION_EMAIL`). Registrations are in Django admin → Charity Soccer Tournament → Tournament registrations, with the sending website in `source_site`.
+
+**`GET /api/tournament/options/`** returns the dropdown values so both websites stay in sync:
+
+```json
+{"playerTypes": [...], "positions": [...], "partnershipInterests": [...]}
+```
+
+New website domains: add them to `.env` as `EXTRA_CORS_ORIGINS=https://site-one.com,https://site-two.com` (no code change needed), then restart.
+
+---
+
 ## Quick reference table
 
 | Method | Path | Purpose |
@@ -323,6 +368,8 @@ curl -s http://localhost:8000/api/tickets/
 | `GET` | `/api/exhibition/exhibitors/` | Exhibitor directory |
 | `GET` | `/api/sponsors/` | Sponsors grouped by tier/type + social |
 | `GET` | `/api/tickets/` | Ticket tiers / pricing for frontend |
+| `POST` | `/api/tournament/register/` | Tournament player or partner registration |
+| `GET` | `/api/tournament/options/` | Tournament form dropdown values |
 
 ---
 
@@ -332,6 +379,7 @@ curl -s http://localhost:8000/api/tickets/
 - **Exhibitors:** Django admin → `exhibition` → `Exhibitor`
 - **Sponsors (incl. social URLs):** Django admin → `sponsor` → `Sponsor`
 - **Speakers:** Django admin → `speakers` → `Speaker` (linked from panels)
+- **List fields (benefits, notes, events):** put **one item per line**. Commas inside a line are kept as normal punctuation. A field written on a single line is still split on commas (old behaviour), so to keep a comma in a one-item field, press Enter once after it.
 
 ---
 

@@ -5,6 +5,8 @@ import mimetypes
 from urllib.parse import urljoin
 from django.conf import settings
 
+from coreconfig.text import split_list_field
+
 
 class ExhibitionImageBase64Field(serializers.SerializerMethodField):
     """
@@ -59,12 +61,8 @@ class ExhibitionOptionSerializer(serializers.ModelSerializer):
         ]
 
     def _split_text_field(self, text):
-        if text:
-            if '\n' in text:
-                return [item.strip() for item in text.split('\n') if item.strip()]
-            else:
-                return [item.strip() for item in text.split(',') if item.strip()]
-        return []
+        """One item per line; a single line falls back to comma-separated."""
+        return split_list_field(text)
 
     def get_standBenefits(self, obj):
         return self._split_text_field(obj.stand_benefits)

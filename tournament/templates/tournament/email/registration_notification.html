@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>New Tournament Registration</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f4f7; color: #333; padding: 20px; }
+        .container { background-color: #ffffff; border-radius: 8px; padding: 30px; max-width: 600px; margin: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .header { border-bottom: 2px solid #00a859; margin-bottom: 20px; }
+        .header h2 { color: #00a859; }
+        .section { margin: 20px 0; padding: 15px; background-color: #f9f9f9; border-left: 3px solid #00a859; line-height: 1.8; }
+        .section-title { font-weight: bold; color: #00a859; margin-bottom: 10px; }
+        .message { white-space: pre-wrap; }
+        .footer { margin-top: 30px; font-size: 12px; color: #888; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>⚽ New {{ kind }} Registration</h2>
+        </div>
+
+        <div class="section">
+            <div class="section-title">{% if is_player %}Player{% else %}Partner{% endif %} details</div>
+            {% if is_player %}
+                <strong>Full name:</strong> {{ name }}<br>
+                <strong>I am a:</strong> {{ player_type }}<br>
+                <strong>Preferred position:</strong> {{ position|default:"Any" }}<br>
+                <strong>Company or organisation:</strong> {{ organisation|default:"Not provided" }}<br>
+            {% else %}
+                <strong>Company:</strong> {{ company_name }}<br>
+                <strong>Contact person:</strong> {{ name }}<br>
+                <strong>Partnership interest:</strong> {{ partnership_interest }}<br>
+            {% endif %}
+            <strong>Email:</strong> {{ email }}<br>
+            <strong>Phone:</strong> {{ phone }}
+        </div>
+
+        {% if message %}
+        <div class="section">
+            <div class="section-title">Anything else</div>
+            <div class="message">{{ message }}</div>
+        </div>
+        {% endif %}
+
+        <p><a href="{{ admin_url }}">Open in admin</a></p>
+
+        <div class="footer">
+            Submitted {{ created_at }}{% if source_site %} from {{ source_site }}{% endif %}
+        </div>
+    </div>
+</body>
+</html>
