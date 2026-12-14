@@ -63,6 +63,12 @@ CSRF_TRUSTED_ORIGINS = [
     "http://backend.igasummit.com",
 ]
 
+# Extra front-end origins (e.g. new event websites) without a code change.
+# In .env: EXTRA_CORS_ORIGINS=https://site-one.com,https://site-two.com
+EXTRA_CORS_ORIGINS = config('EXTRA_CORS_ORIGINS', default='', cast=Csv())
+CORS_ALLOWED_ORIGINS += [o for o in EXTRA_CORS_ORIGINS if o not in CORS_ALLOWED_ORIGINS]
+CSRF_TRUSTED_ORIGINS += [o for o in EXTRA_CORS_ORIGINS if o not in CSRF_TRUSTED_ORIGINS]
+
 
 # Application definition
 
@@ -87,6 +93,7 @@ INSTALLED_APPS = [
     'logs',
     'coreconfig',
     'security',
+    'tournament',
 
     'import_export',
     'rest_framework',
@@ -249,6 +256,7 @@ EMAIL_HOST_USER = config('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL')
 NOTIFICATION_EMAIL = config('NOTIFICATION_EMAIL')
+TOURNAMENT_NOTIFICATION_EMAIL = config('TOURNAMENT_NOTIFICATION_EMAIL', default=NOTIFICATION_EMAIL)
 AFFILIATE_TICKETING_EMAIL = config(
     'AFFILIATE_TICKETING_EMAIL',
     default='ticketing@igamingafrika.com',

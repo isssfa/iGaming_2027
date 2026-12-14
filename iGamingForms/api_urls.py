@@ -10,4 +10,5 @@ urlpatterns = [
     path('awards/', include('awards.urls')),
     path('affiliates/', include('affiliates.urls')),
     path('security/', include('security.urls')),
+    path('tournament/', include('tournament.urls')),
 ]

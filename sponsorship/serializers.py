@@ -1,4 +1,6 @@
 from rest_framework import serializers
+from coreconfig.text import split_list_field
+
 from .models import Sponsorship
 
 class SponsorshipSerializer(serializers.ModelSerializer):
@@ -34,12 +36,8 @@ class SponsorshipSerializer(serializers.ModelSerializer):
         ]
 
     def _split_text_field(self, text):
-        """Helper to split comma/newline separated text into a list."""
-        if not text:
-            return []
-        # Split by comma or newline, then strip whitespace from each item
-        items = [item.strip() for item in text.replace('\n', ',').split(',') if item.strip()]
-        return items
+        """One item per line; a single line falls back to comma-separated."""
+        return split_list_field(text)
 
     def get_benefits(self, obj):
         return self._split_text_field(obj.benefits)

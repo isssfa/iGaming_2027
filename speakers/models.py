@@ -4,6 +4,8 @@ import os
 import time
 from django.utils.text import slugify
 
+from coreconfig.text import split_list_field
+
 
 def speaker_image_upload_path(instance, filename):
     ext = filename.split('.')[-1]
@@ -47,7 +49,7 @@ class Speaker(models.Model):
 
     def get_event_list(self):
         """Returns the events as a list"""
-        return [event.strip() for event in self.events.split(",")] if self.events else []
+        return split_list_field(self.events)
 
 
 def speaker_supporting_file_upload_path(instance, filename):
